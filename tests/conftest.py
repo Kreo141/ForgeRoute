@@ -8,14 +8,20 @@ import pytest
 
 
 @pytest.fixture
-def sample_model_file(tmp_path: Path) -> Path:
-    """Create a temporary Python file containing a sample Pydantic model."""
-    model_file = tmp_path / "models.py"
-    model_file.write_text(
-        "from pydantic import BaseModel\n\n"
-        "class Item(BaseModel):\n"
-        "    id: int\n"
-        "    name: str\n",
+def sample_project(tmp_path: Path) -> Path:
+    """Create a temporary `projectDIR` with `models/` containing Pydantic models."""
+    models_dir = tmp_path / "models"
+    models_dir.mkdir(parents=True)
+    (models_dir / "__init__.py").write_text("", encoding="utf-8")
+    (models_dir / "product.py").write_text(
+        "from pydantic import BaseModel, Field\n\n"
+        "class Product(BaseModel):\n"
+        "    name: str = Field(..., min_length=1, max_length=120)\n"
+        "    price: float = Field(..., gt=0)\n"
+        "    in_stock: bool = True\n\n"
+        "class Category(BaseModel):\n"
+        "    id: str\n"
+        "    title: str\n",
         encoding="utf-8",
     )
-    return model_file
+    return tmp_path
